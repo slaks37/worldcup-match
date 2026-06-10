@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup Predictor</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>🏆 World Cup Match &amp; Tournament Predictor</h1>
+    <p>
+      Estimate match outcomes and tournament championship odds using team
+      strength ratings, attacking/defensive profiles, home advantage, and
+      recent form. All results are probabilistic estimates, not guarantees.
+    </p>
+    <div class="disclaimer">
+      <strong>Disclaimer:</strong> Team ratings are illustrative, approximate
+      estimates of relative strength &mdash; not live data. For
+      higher-accuracy predictions, update the dataset in
+      <code>js/teams.js</code> with current rankings, squad news, injuries
+      and suspensions before relying on the output.
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="match">Match Predictor</button>
+      <button class="tab-btn" data-tab="tournament">Tournament Predictor</button>
+      <button class="tab-btn" data-tab="about">Methodology</button>
+    </nav>
+
+    <!-- MATCH PREDICTOR -->
+    <section id="match" class="tab-panel active">
+      <div class="card">
+        <h2>Match Predictor</h2>
+        <form id="match-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="team-a">Team A</label>
+              <select id="team-a" required></select>
+            </div>
+            <div class="field">
+              <label for="team-b">Team B</label>
+              <select id="team-b" required></select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 1rem;">
+            <label>Venue</label>
+            <div class="radio-group">
+              <label><input type="radio" name="venue" value="neutral" checked /> Neutral venue</label>
+              <label><input type="radio" name="venue" value="A" /> Team A is host</label>
+              <label><input type="radio" name="venue" value="B" /> Team B is host</label>
+            </div>
+          </div>
+
+          <div class="field-row" style="margin-top: 1rem;">
+            <div class="field">
+              <label for="form-a">Team A recent form / team news (-10 = major negative news, e.g. injuries; +10 = excellent form)</label>
+              <input type="range" id="form-a" min="-10" max="10" value="0" />
+              <span class="slider-value" id="form-a-value">0</span>
+            </div>
+            <div class="field">
+              <label for="form-b">Team B recent form / team news (-10 = major negative news, e.g. injuries; +10 = excellent form)</label>
+              <input type="range" id="form-b" min="-10" max="10" value="0" />
+              <span class="slider-value" id="form-b-value">0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="primary">Generate Prediction</button>
+        </form>
+
+        <div id="match-results" class="results hidden"></div>
+      </div>
+    </section>
+
+    <!-- TOURNAMENT PREDICTOR -->
+    <section id="tournament" class="tab-panel">
+      <div class="card">
+        <h2>Tournament Winner Predictor</h2>
+        <p class="text-muted">
+          Runs a Monte Carlo simulation of a 32-team, single-elimination
+          World Cup-style bracket using the top 32 rated teams in the
+          dataset. The bracket is seeded so the strongest teams are spread
+          across the draw. Each simulated match outcome is drawn from the
+          same strength-based probability model used by the Match
+          Predictor (slightly compressed to reflect knockout-game variance).
+        </p>
+        <form id="tournament-form">
+          <div class="field" style="max-width: 280px;">
+            <label for="sim-count">Number of simulations</label>
+            <select id="sim-count">
+              <option value="1000">1,000 (fast)</option>
+              <option value="5000" selected>5,000 (recommended)</option>
+              <option value="10000">10,000 (slower, more stable)</option>
+            </select>
+          </div>
+          <button type="submit" class="primary">Run Simulation</button>
+        </form>
+        <p class="spinner-note" id="sim-status"></p>
+        <div id="tournament-results" class="results hidden"></div>
+      </div>
+    </section>
+
+    <!-- METHODOLOGY -->
+    <section id="about" class="tab-panel">
+      <div class="card">
+        <h2>Methodology &amp; Limitations</h2>
+        <h3>How probabilities are calculated</h3>
+        <ul class="bullet-list">
+          <li>Each national team has an Elo-style strength <code>rating</code>, plus separate <code>attack</code> and <code>defense</code> sub-ratings (0-100 scale).</li>
+          <li>Single-match Win/Draw/Loss probabilities come from the standard Elo expected-score formula, with a draw probability that shrinks as the rating gap widens.</li>
+          <li>Home advantage adds roughly +75 Elo points to the host's effective rating.</li>
+          <li>The "recent form / team news" sliders let you incorporate information such as injuries, suspensions, or a hot/cold streak by shifting a team's effective rating up or down.</li>
+          <li>Confidence (0-100) reflects how decisive the leading probability is &mdash; near 50/50/0 splits produce low confidence, heavy favorites produce high confidence.</li>
+          <li>Tournament championship odds come from simulating the full bracket thousands of times and counting how often each team wins it all.</li>
+        </ul>
+        <h3>Key limitations</h3>
+        <ul class="bullet-list">
+          <li>Team ratings in <code>js/teams.js</code> are illustrative approximations, not a live feed &mdash; they should be refreshed with current rankings and squad news for serious use.</li>
+          <li>The model does not account for specific player availability, weather, altitude, travel, or group-stage draw dynamics beyond bracket seeding.</li>
+          <li>Football has high inherent variance; even well-calibrated probabilities will "miss" a meaningful share of the time by design.</li>
+          <li>All output is a probabilistic estimate for analysis and entertainment purposes &mdash; never a guarantee of a future result.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Built for analysis &amp; entertainment purposes only. Predictions are probabilistic estimates, not guarantees of future results.
+  </footer>
+
+  <script src="js/teams.js"></script>
+  <script src="js/predictor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
